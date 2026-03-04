@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Prédiction des Contre-Indications Médicamenteuses</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --border: #dce1e8;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .warning-banner {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-left: 5px solid var(--warning);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+
+        .warning-banner strong { color: #664d03; }
+
+        .form-card {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title .icon {
+            font-size: 1.4rem;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 0.6rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--accent);
+            background: #eaf2fb;
+        }
+
+        .checkbox-item.checked {
+            border-color: var(--accent);
+            background: #d4e6f9;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .btn-predict {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 2rem auto 0;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 0.8rem auto 0;
+            padding: 0.7rem 2rem;
+            background: var(--border);
+            color: var(--text);
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #bdc3c7;
+        }
+
+        .selected-count {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .selected-count span {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 { font-size: 1.3rem; }
+            .container { padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🏥 Prédiction des Contre-Indications Médicamenteuses</h1>
+    <p>Système d'aide à la décision clinique — Approche hybride (ML + Règles médicales)</p>
+    <div class="badge">🔬 Random Forest + Règles déterministes — 24 cibles — 15 000 patients</div>
+</div>
+
+<div class="container">
+
+    <div class="warning-banner">
+        <strong>⚠️ AVERTISSEMENT MÉDICAL :</strong> Ce système utilise une approche <strong>hybride (ML + Règles)</strong>
+        basée sur 20 règles pharmacologiques vérifiées. Il reste un outil d'<strong>aide à la décision</strong>.
+        Les contre-indications doivent toujours être confirmées auprès d'une base certifiée (Vidal, Thériaque, DrugBank).
+    </div>
+
+    <form method="POST" action="/predict" id="patientForm">
+
+        <!-- Maladies -->
+        <div class="form-card">
+            <div class="section-title">
+                <span class="icon">🩺</span>
+                Pathologies du patient
+            </div>
+            <div class="checkbox-grid">
+                {% for col in maladies %}
+                <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="maladies" value="{{ col }}" id="{{ col }}">
+                    <label for="{{ col }}">{{ labels_maladies[col] }}</label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Médicaments en cours -->
+        <div class="form-card">
+            <div class="section-title">
+                <span class="icon">💊</span>
+                Médicaments en cours
+            </div>
+            <div class="checkbox-grid">
+                {% for col in medicaments %}
+                <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                    <input type="checkbox" name="medicaments" value="{{ col }}" id="{{ col }}">
+                    <label for="{{ col }}">{{ labels_medicaments[col] }}</label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="selected-count">
+            Sélection : <span id="countMaladies">0</span> pathologie(s) et
+            <span id="countMeds">0</span> médicament(s)
+        </div>
+
+        <button type="submit" class="btn-predict">
+            🔍 Analyser les contre-indications
+        </button>
+
+        <button type="button" class="btn-reset" onclick="resetForm()">
+            🔄 Réinitialiser le formulaire
+        </button>
+
+    </form>
+</div>
+
+<div class="footer">
+    🏥 Système d'aide à la décision — Approche hybride ML + Règles médicales — scikit-learn<br>
+    Outil professionnel — Toujours confirmer avec une base certifiée
+</div>
+
+<script>
+    function toggleCheckbox(item) {
+        const cb = item.querySelector('input[type="checkbox"]');
+        // don't double-toggle when clicking the checkbox itself
+        if (event.target === cb) {
+            item.classList.toggle('checked', cb.checked);
+        } else {
+            cb.checked = !cb.checked;
+            item.classList.toggle('checked', cb.checked);
+        }
+        updateCounts();
+    }
+
+    function updateCounts() {
+        const maladies = document.querySelectorAll('input[name="maladies"]:checked').length;
+        const meds = document.querySelectorAll('input[name="medicaments"]:checked').length;
+        document.getElementById('countMaladies').textContent = maladies;
+        document.getElementById('countMeds').textContent = meds;
+    }
+
+    function resetForm() {
+        const form = document.getElementById('patientForm');
+        form.reset();
+        document.querySelectorAll('.checkbox-item.checked').forEach(el => el.classList.remove('checked'));
+        updateCounts();
+    }
+</script>
+
+</body>
+</html>

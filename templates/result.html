@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Résultats — Contre-Indications</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --danger: #e74c3c;
+            --danger-bg: #fdecea;
+            --success: #27ae60;
+            --success-bg: #eafaf1;
+            --warning: #f39c12;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --border: #dce1e8;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .header h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
+        .header p { opacity: 0.85; font-size: 0.9rem; }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .error-box {
+            background: var(--danger-bg);
+            border-left: 5px solid var(--danger);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            color: #721c24;
+        }
+
+        .patient-card {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .patient-card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.2rem;
+        }
+        .tag-maladie { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; }
+        .tag-medicament { background: #d4e6f9; color: #2471a3; border: 1px solid #aed6f1; }
+
+        .stat-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-item {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-number { font-size: 2.2rem; font-weight: 800; }
+        .stat-number.danger { color: var(--danger); }
+        .stat-number.success { color: var(--success); }
+        .stat-number.accent { color: var(--accent); }
+        .stat-number.warning { color: var(--warning); }
+        .stat-label { font-size: 0.85rem; color: var(--text-light); margin-top: 0.2rem; }
+
+        .result-section {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ci-list { list-style: none; }
+
+        .ci-item {
+            padding: 0.9rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.6rem;
+            transition: all 0.2s;
+        }
+        .ci-item.danger { background: var(--danger-bg); border-left: 4px solid var(--danger); }
+        .ci-item.safe { background: var(--success-bg); border-left: 4px solid var(--success); }
+
+        .ci-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .ci-item .ci-label { font-weight: 600; font-size: 0.95rem; }
+
+        .ci-badges { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+        .ci-item .ci-proba {
+            font-size: 0.8rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .ci-proba.high { background: #e74c3c; color: white; }
+        .ci-proba.medium { background: #f39c12; color: white; }
+        .ci-proba.low { background: #95a5a6; color: white; }
+
+        .badge-source {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-source.regle { background: #8e44ad; color: white; }
+        .badge-source.ml { background: #2980b9; color: white; }
+        .badge-source.hybride { background: #16a085; color: white; }
+
+        .badge-severite {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .badge-severite.elevee { background: #c0392b; color: white; }
+        .badge-severite.moyenne { background: #e67e22; color: white; }
+
+        .explication-list {
+            margin-top: 0.5rem;
+            padding-left: 1rem;
+            border-left: 2px solid #e0e0e0;
+        }
+        .explication-item {
+            font-size: 0.83rem;
+            color: #555;
+            padding: 0.25rem 0;
+            line-height: 1.4;
+        }
+        .explication-item::before { content: "💡 "; }
+
+        .progress-bar-container {
+            background: #ecf0f1;
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 0.4rem;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+        .progress-bar-fill.danger { background: var(--danger); }
+        .progress-bar-fill.success { background: var(--success); }
+
+        .method-info {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .method-info strong { font-weight: 700; }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4); }
+        .btn-secondary { background: var(--border); color: var(--text); }
+        .btn-secondary:hover { background: #bdc3c7; }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        .collapsible-header { cursor: pointer; user-select: none; }
+        .collapsible-header::after { content: ' ▼'; font-size: 0.7rem; }
+        .collapsible-header.collapsed::after { content: ' ▶'; }
+        .collapsible-body.hidden { display: none; }
+
+        @media (max-width: 600px) {
+            .stat-bar { grid-template-columns: 1fr 1fr; }
+            .header h1 { font-size: 1.2rem; }
+            .container { padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🏥 Résultats de l'analyse</h1>
+    <p>Contre-indications détectées par approche hybride (ML + Règles médicales)</p>
+</div>
+
+<div class="container">
+
+    {% if error %}
+    <div class="error-box">
+        <strong>❌ Erreur :</strong> {{ error }}
+    </div>
+    {% else %}
+
+    <!-- Méthode -->
+    <div class="method-info">
+        🔬 <strong>Méthode hybride :</strong> Prédiction ML (Random Forest) + Vérification par {{ n_regles_actives }} règle(s) pharmacologique(s) activée(s)
+    </div>
+
+    <!-- Résumé patient -->
+    <div class="patient-card">
+        <h2>👤 Profil du patient analysé</h2>
+        {% if patient_summary %}
+            {% for type, label in patient_summary %}
+                {% if type == 'maladie' %}
+                    <span class="tag tag-maladie">🩺 {{ label }}</span>
+                {% else %}
+                    <span class="tag tag-medicament">💊 {{ label }}</span>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--text-light);">Aucune pathologie ni médicament sélectionné.</p>
+        {% endif %}
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stat-bar">
+        <div class="stat-item">
+            <div class="stat-number danger">{{ total_ci }}</div>
+            <div class="stat-label">Contre-indication(s)</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number success">{{ total_targets - total_ci }}</div>
+            <div class="stat-label">Autorisé(s)</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number warning">{{ n_regles_actives }}</div>
+            <div class="stat-label">Règle(s) activée(s)</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number accent">{{ total_targets }}</div>
+            <div class="stat-label">Cibles analysées</div>
+        </div>
+    </div>
+
+    <!-- Barre de risque -->
+    <div class="patient-card">
+        <h2>📊 Niveau de risque global</h2>
+        {% set risk_pct = (total_ci / total_targets * 100) | round(1) %}
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.3rem;">
+            <span>{{ risk_pct }}% des cibles sont contre-indiquées</span>
+            <span><strong>{{ total_ci }}</strong> / {{ total_targets }}</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill {% if risk_pct > 30 %}danger{% else %}success{% endif %}"
+                 style="width: {{ risk_pct }}%"></div>
+        </div>
+    </div>
+
+    <!-- Contre-indications DCI -->
+    {% if ci_dci %}
+    <div class="result-section">
+        <h3>⛔ DCI (Dénominations Communes Internationales) contre-indiquées</h3>
+        <ul class="ci-list">
+            {% for item in ci_dci %}
+            <li class="ci-item danger">
+                <div class="ci-item-header">
+                    <span class="ci-label">{{ item.label }}</span>
+                    <div class="ci-badges">
+                        <span class="badge-severite {% if item.severite == 'ÉLEVÉE' %}elevee{% else %}moyenne{% endif %}">
+                            {{ item.severite }}
+                        </span>
+                        <span class="badge-source {% if item.source == 'ML + Règle' %}hybride{% elif item.source == 'Règle' %}regle{% else %}ml{% endif %}">
+                            {{ item.source }}
+                        </span>
+                        <span class="ci-proba {% if item.proba >= 75 %}high{% elif item.proba >= 40 %}medium{% else %}low{% endif %}">
+                            {{ item.proba }}%
+                        </span>
+                    </div>
+                </div>
+                {% if item.explications %}
+                <div class="explication-list">
+                    {% for expl in item.explications %}
+                    <div class="explication-item">{{ expl }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Contre-indications Famille -->
+    {% if ci_famille %}
+    <div class="result-section">
+        <h3>⛔ Familles médicamenteuses contre-indiquées</h3>
+        <ul class="ci-list">
+            {% for item in ci_famille %}
+            <li class="ci-item danger">
+                <div class="ci-item-header">
+                    <span class="ci-label">{{ item.label }}</span>
+                    <div class="ci-badges">
+                        <span class="badge-severite {% if item.severite == 'ÉLEVÉE' %}elevee{% else %}moyenne{% endif %}">
+                            {{ item.severite }}
+                        </span>
+                        <span class="badge-source {% if item.source == 'ML + Règle' %}hybride{% elif item.source == 'Règle' %}regle{% else %}ml{% endif %}">
+                            {{ item.source }}
+                        </span>
+                        <span class="ci-proba {% if item.proba >= 75 %}high{% elif item.proba >= 40 %}medium{% else %}low{% endif %}">
+                            {{ item.proba }}%
+                        </span>
+                    </div>
+                </div>
+                {% if item.explications %}
+                <div class="explication-list">
+                    {% for expl in item.explications %}
+                    <div class="explication-item">{{ expl }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Médicaments autorisés -->
+    <div class="result-section">
+        <h3 class="collapsible-header" onclick="toggleCollapsible(this)">
+            ✅ Médicaments autorisés
+        </h3>
+        <div class="collapsible-body">
+            {% if safe_dci %}
+            <p style="font-weight: 600; margin-bottom: 0.5rem; color: var(--text-light);">DCI autorisées :</p>
+            <ul class="ci-list">
+                {% for item in safe_dci %}
+                <li class="ci-item safe">
+                    <span class="ci-label" style="color: var(--success);">✅ {{ item.label.replace('⛔', '✅') }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if safe_famille %}
+            <p style="font-weight: 600; margin: 1rem 0 0.5rem; color: var(--text-light);">Familles autorisées :</p>
+            <ul class="ci-list">
+                {% for item in safe_famille %}
+                <li class="ci-item safe">
+                    <span class="ci-label" style="color: var(--success);">✅ {{ item.label.replace('⛔', '✅') }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not ci_dci and not ci_famille %}
+    <div class="result-section" style="text-align: center; padding: 3rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+        <h3 style="border: none; justify-content: center;">Aucune contre-indication détectée</h3>
+        <p style="color: var(--text-light);">Le système hybride (ML + Règles) n'a identifié aucune contre-indication pour ce profil patient.</p>
+    </div>
+    {% endif %}
+
+    {% endif %}
+
+    <!-- Légende -->
+    <div class="patient-card" style="font-size: 0.82rem; color: var(--text-light);">
+        <h2 style="font-size: 0.95rem;">📋 Légende</h2>
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
+            <span><span class="badge-source regle" style="font-size: 0.7rem;">RÈGLE</span> Détecté par règle pharmacologique</span>
+            <span><span class="badge-source ml" style="font-size: 0.7rem;">ML</span> Détecté par le modèle ML</span>
+            <span><span class="badge-source hybride" style="font-size: 0.7rem;">ML + RÈGLE</span> Confirmé par les deux</span>
+            <span><span class="badge-severite elevee" style="font-size: 0.7rem;">ÉLEVÉE</span> Risque vital potentiel</span>
+            <span><span class="badge-severite moyenne" style="font-size: 0.7rem;">MOYENNE</span> Risque significatif</span>
+        </div>
+    </div>
+
+    <!-- Warning -->
+    <div style="background: #fff3cd; border-left: 5px solid #f39c12; padding: 1rem 1.5rem; border-radius: 8px; margin-top: 1.5rem; font-size: 0.85rem; color: #856404;">
+        <strong>⚠️ Rappel :</strong> Ces résultats proviennent d'un système hybride (ML + Règles pharmacologiques).
+        Consultez toujours un professionnel de santé et vérifiez dans une base certifiée (Vidal, Thériaque).
+    </div>
+
+    <div class="btn-group">
+        <a href="/" class="btn btn-primary">🔍 Nouvelle analyse</a>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+
+</div>
+
+<div class="footer">
+    🏥 Système d'aide à la décision — Approche hybride ML + Règles médicales — scikit-learn<br>
+    Toujours confirmer avec un professionnel de santé
+</div>
+
+<script>
+    function toggleCollapsible(header) {
+        header.classList.toggle('collapsed');
+        const body = header.nextElementSibling;
+        body.classList.toggle('hidden');
+    }
+</script>
+
+</body>
+</html>

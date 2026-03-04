@@ -1,0 +1,52 @@
+=================================================================
+  RAPPORT D'ÉVALUATION — Système Hybride (ML + Règles)
+=================================================================
+
+  MÉTRIQUES ML PUR :
+  --------------------------------------------------
+  F1 Micro (ML)                       : 0.9802
+  F1 Macro (ML)                       : 0.9411
+  Precision Micro (ML)                : 0.9875
+  Recall Micro (ML)                   : 0.9729
+  Hamming Loss (ML)                   : 0.0107
+  Subset Accuracy (ML)                : 0.7713
+
+  MÉTRIQUES HYBRIDE (ML + Règles) :
+  --------------------------------------------------
+  F1 Micro (Hybride)                  : 0.9803
+  F1 Macro (Hybride)                  : 0.9413
+  Precision Micro (Hybride)           : 0.9875
+  Recall Micro (Hybride)              : 0.9732
+  Hamming Loss (Hybride)              : 0.0106
+  Subset Accuracy (Hybride)           : 0.7730
+
+  F1 Samples (Hybride)  : 0.8476
+  Jaccard Samples (Hybride) : 0.8334
+
+
+  F1-Score par cible (Hybride) :
+  -------------------------------------------------------
+  ⛔ DCI : Aspirine                              : 0.9935  (P=0.993 R=0.993)
+  ⛔ DCI : Ibuprofène                            : 0.9935  (P=0.990 R=0.997)
+  ⛔ DCI : AINS-Naproxène                        : 0.9931  (P=0.989 R=0.997)
+  ⛔ Famille : AINS                              : 0.9925  (P=0.989 R=0.996)
+  ⛔ DCI : Corticoïde                            : 0.9909  (P=0.987 R=0.995)
+  ⛔ Famille : Corticoïde                        : 0.9892  (P=0.988 R=0.991)
+  ⛔ DCI : Lithium                               : 0.9819  (P=0.994 R=0.970)
+  ⛔ DCI : Aminoglycoside                        : 0.9816  (P=0.991 R=0.972)
+  ⛔ Famille : Aminoglycoside                    : 0.9805  (P=0.990 R=0.971)
+  ⛔ Famille : Diurétique-Thiazidique            : 0.9769  (P=0.985 R=0.969)
+  ⛔ DCI : Metformine                            : 0.9744  (P=0.989 R=0.961)
+  ⛔ DCI : Warfarine                             : 0.9688  (P=0.993 R=0.946)
+  ⛔ DCI : Méthotrexate                          : 0.9677  (P=0.993 R=0.944)
+  ⛔ Famille : Bêta-bloquant                     : 0.9623  (P=0.993 R=0.933)
+  ⛔ DCI : Fluoroquinolone                       : 0.9616  (P=0.983 R=0.941)
+  ⛔ Famille : Anticoagulant                     : 0.9601  (P=0.989 R=0.933)
+  ⛔ Famille : Fluoroquinolone                   : 0.9582  (P=0.983 R=0.934)
+  ⛔ DCI : Pénicilline                           : 0.9561  (P=0.990 R=0.924)
+  ⛔ Famille : Macrolide                         : 0.9544  (P=0.991 R=0.920)
+  ⛔ DCI : Macrolide-Érythromycine               : 0.9467  (P=0.996 R=0.902)
+  ⛔ Famille : Tétracycline                      : 0.9462  (P=0.992 R=0.904)
+  ⛔ Famille : IEC                               : 0.9421  (P=0.984 R=0.904)
+  ⛔ DCI : Tétracycline                          : 0.9407  (P=0.992 R=0.895)
+  ⛔ Famille : ISRS                              : 0.2778  (P=0.278 R=0.278)
